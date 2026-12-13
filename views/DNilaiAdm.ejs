@@ -1,63 +1,45 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <title>Aplikasi Prediksi dan Rekomendasi Nilai Mahasiswa</title>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="/css/app.css">
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-</head>
+<%- include('partials/head', { pageTitle: 'Data Nilai — Admin' }) %>
+<%- include('partials/navbar', { activePage: 'dnilaiadm' }) %>
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">Semua Data Nilai Mahasiswa</h1>
+    <p class="page-subtitle"><%= matakuliahd ? matakuliahd.length : 0 %> record tersedia</p>
+  </div>
 
-<body class="page">
-    <header class="topbar">
-        <img class="brand-logo" src="Logo.jpg" alt="Logo">
-        <h2 class="brand-title mb-0">Daftar Nilai Mahasiswa</h2>
-        <div class="topbar-spacer"></div>
-        <a class="btn btn-secondary btn-sm" href="IndexAdmin">&larr; Kembali</a>
-    </header>
-
-    <main class="page-body">
-        <div class="form-group" style="max-width: 320px;">
-            <label for="myInput">Cari Nama</label>
-            <input type="text" id="myInput" onkeyup="myFunction()" class="form-control" placeholder="Nama Mahasiswa..">
+  <% if (!matakuliahd || matakuliahd.length === 0) { %>
+    <div class="empty-state">
+      <div class="empty-state-icon">📂</div>
+      <p>Belum ada data nilai.</p>
+      <a href="/datamatakuliah" class="btn btn-primary mt-3">Tambah Data</a>
+    </div>
+  <% } else { %>
+    <% matakuliahd.forEach(function(mhs) { %>
+    <div class="bento-card mb-3">
+      <div class="d-flex align-items-center justify-content-between mb-3">
+        <div>
+          <h3 style="margin:0;font-size:1rem"><%= mhs.Nama %></h3>
+          <span class="badge badge-muted mono"><%= mhs.NIM %></span>
         </div>
-
-        <%- include('table.ejs') %>
-        <%- include('modal.ejs') %>
-    </main>
-
-    <script>
-      function myFunction() {
-        var filter = document.getElementById("myInput").value.toUpperCase();
-        var rows = document.querySelectorAll("#dataTable tbody tr");
-        rows.forEach(function (row) {
-          var nameCell = row.getElementsByTagName("td")[1];
-          if (!nameCell) return;
-          var match = nameCell.textContent.toUpperCase().indexOf(filter) > -1;
-          row.style.display = match ? "" : "none";
-        });
-      }
-
-      $("#dataTable").on("click", ".button-update", function () {
-        let id = $(this).data("id");
-        let Nama = $(this).data("nama");
-        let NIM = $(this).data("nim");
-        let matkul = $(this).data("matkul");
-
-        $("#edit_id").val(id);
-        $("#edit_Nama").val(Nama);
-        $("#edit_NIM").val(NIM);
-
-        for (let i = 0; i < matkul.length; i++) {
-          $("#edit_nama_MK" + i).val(matkul[i].nama_MK);
-          $("#edit_nilai" + i).val(matkul[i].nilai);
-          $("#edit_hasil" + i).val(matkul[i].hasil);
-        }
-
-        $("#edit_modal").modal("show");
-      });
-    </script>
-</body>
-</html>
+      </div>
+      <% if (mhs.matkul && mhs.matkul.length > 0) { %>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Kode MK</th><th>Mata Kuliah</th><th>Nilai</th><th>Hasil</th></tr></thead>
+          <tbody>
+            <% mhs.matkul.forEach(function(mk) { %>
+            <tr>
+              <td class="mono"><%= mk.Kode_MK %></td>
+              <td><%= mk.nama_MK %></td>
+              <td class="mono"><%= mk.nilai %></td>
+              <td><span class="badge badge-<%= mk.hasil==='A'||mk.hasil==='B' ? 'success' : mk.hasil==='C' ? 'info' : 'warning' %>"><%= mk.hasil %></span></td>
+            </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+    </div>
+    <% }) %>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

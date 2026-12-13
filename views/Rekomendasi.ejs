@@ -1,85 +1,60 @@
-<!DOCTYPE html>
-<html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="/css/app.css">
-    <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<%- include('partials/head', { pageTitle: 'Pilih Peminatan — UNTAR C4.5' }) %>
+<%- include('partials/navbar', { activePage: 'rekomendasi' }) %>
+<div class="page">
+  <div class="page-header">
+    <h1 class="page-title">Pilih Peminatan</h1>
+    <p class="page-subtitle">Pilih jalur peminatan yang sesuai dengan minat dan nilai kamu.</p>
+  </div>
 
-    <title>
-      Cek Rekomendasi | Aplikasi Prediksi Nilai dan Rekomendasi MataKuliah
-    </title>
-  </head>
+  <div class="bento-grid bento-2col">
 
-  <body class="page">
-    <header class="topbar">
-      <img class="brand-logo" src="Logo.jpg" alt="Logo">
-      <h2 class="brand-title mb-0">Cek Rekomendasi Matakuliah</h2>
-      <div class="topbar-spacer"></div>
-      <a class="btn btn-secondary btn-sm" href="IndexMhs">&larr; Kembali</a>
-    </header>
-
-    <main class="page-body page-body--narrow">
-      <div class="card">
-        <div class="form-group mb-0">
-          <label for="pilihan1">Pilihan Matakuliah yang ingin diambil</label>
-          <select name="" id="pilihan1" class="form-control" onchange="handleSelectChange(event)">
-            <option value="">Pilih Kelompok</option>
-            <option value="Data Science">Data Science</option>
-            <option value="Intelligence Systems">Intelligence Systems</option>
-            <option value="Game Development">Game Development</option>
-            <option value="Advance Programming">Advanced Programming</option>
-          </select>
-        </div>
-
-        <button class="btn btn-primary btn-block mt-4" onclick="window.location='/HasilRek'">
-          Cek Hasil Rekomendasi
-        </button>
+    <a href="/HasilRek?peminatan=data-science" class="track-card">
+      <div class="track-icon">📊</div>
+      <div class="track-title">Data Science</div>
+      <p class="track-desc">Data Mining, Machine Learning, NLP, Business Process Re-Engineering</p>
+      <div class="mt-3">
+        <span class="badge badge-info">4 Mata Kuliah</span>
+        <span class="badge badge-muted">4 SKS masing-masing</span>
       </div>
-    </main>
+    </a>
 
-    <span id="usr" hidden><%= JSON.stringify(datalist) %></span>
+    <a href="/HasilRek?peminatan=intelligent-systems" class="track-card">
+      <div class="track-icon">🤖</div>
+      <div class="track-title">Intelligent Systems</div>
+      <p class="track-desc">Artificial Neural Network, Computer Vision</p>
+      <div class="mt-3">
+        <span class="badge badge-success">2 Mata Kuliah</span>
+        <span class="badge badge-muted">4 SKS masing-masing</span>
+      </div>
+    </a>
 
-    <script>
-      var usr = JSON.parse($('#usr').text());
-      $('#usr').remove();
-      console.log(usr)
+    <a href="/HasilRek?peminatan=game-development" class="track-card">
+      <div class="track-icon">🎮</div>
+      <div class="track-title">Game Development</div>
+      <p class="track-desc">Game Development, Game Design</p>
+      <div class="mt-3">
+        <span class="badge badge-warning">2 Mata Kuliah</span>
+        <span class="badge badge-muted">4 SKS masing-masing</span>
+      </div>
+    </a>
 
-      function handleSelectChange(event) {
-        var selectElement = event.target;
-        var value = selectElement.value;
-        if(value=="Data Science"){
-          var index="Data Science";
-        } else if(value=="Intelligence Systems"){
-          var index="Intelligence Systems";
-        } else if(value=="Game Development"){
-          var index="Game Development";
-        } else{
-          var index="Advanced Programming";
-        }
+    <a href="/HasilRek?peminatan=advanced-programming" class="track-card">
+      <div class="track-icon">☕</div>
+      <div class="track-title">Advanced Programming</div>
+      <p class="track-desc">Java Programming</p>
+      <div class="mt-3">
+        <span class="badge badge-muted">1 Mata Kuliah</span>
+        <span class="badge badge-muted">4 SKS</span>
+      </div>
+    </a>
 
-        window.localStorage.setItem("KelompokMK", index);
-        console.log(index);
-      }
-    </script>
+  </div>
 
-    <script>
-      var MK1 = window.localStorage.getItem("ANN");
-      var HMk1 = window.localStorage.getItem("HMk1");
-
-      var MK2 = window.localStorage.getItem("ML");
-      var HMk2 = window.localStorage.getItem("HMk2");
-
-      var MK3 = window.localStorage.getItem("COMVIS");
-      var HMk3 = window.localStorage.getItem("HMk3");
-
-      var MK4 = window.localStorage.getItem("DM");
-      var HMk4 = window.localStorage.getItem("HMk4");
-
-      var MK5 = window.localStorage.getItem("NLP");
-      var HMk5 = window.localStorage.getItem("HMk5");
-    </script>
-  </body>
-</html>
+  <% if (c45 && c45.breakdown && c45.breakdown.rootNode) { %>
+  <div class="bento-card mt-4">
+    <div class="card-title">Info C4.5</div>
+    <p style="font-size:.875rem">Root node terpilih: <strong><%= c45.breakdown.rootNode %></strong> (Gain Ratio = <span class="mono"><%= c45.breakdown.rows[0] ? c45.breakdown.rows[0].gainRatio : '—' %></span>)</p>
+  </div>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

@@ -41,10 +41,12 @@ app.use(function(req, res, next) {
   next();
 });
 
-if (!process.env.DATABASEURL) {
-  throw new Error("DATABASEURL environment variable is required. See .env.example.");
+const MONGODB_URI = process.env.MONGODB_URI || process.env.DATABASEURL;
+if (!MONGODB_URI) {
+  throw new Error("MONGODB_URI (or DATABASEURL) environment variable is required. See .env.example.");
 }
-mongoose.connect(process.env.DATABASEURL, {useUnifiedTopology: true, useNewUrlParser: true})
+mongoose.set("strictQuery", true);
+mongoose.connect(MONGODB_URI)
   .catch((err) => {
     console.error("MongoDB connection error:", err.message);
   });

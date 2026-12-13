@@ -2,50 +2,91 @@
 
 **Nama:** Aplikasi Prediksi Nilai dan Rekomendasi Mata Kuliah (Universitas Tarumanagara)
 **Jenis:** Aplikasi web tugas akhir (skripsi) Teknik Informatika
-**Teknologi:** Node.js, Express, EJS, MongoDB (Mongoose), Passport untuk login
+**Teknologi:** Node.js, Express, EJS, MongoDB (Mongoose 6), Passport untuk login
 
-## Fungsi aplikasi
+## Tujuan
 
-Aplikasi ini membantu mahasiswa memilih peminatan dan mata kuliah berdasarkan
-riwayat nilai. Tujuannya supaya mahasiswa tidak salah ambil mata kuliah,
-terutama yang jatah SKS-nya terbatas.
+Membantu mahasiswa memilih peminatan dan mata kuliah berdasarkan riwayat
+nilai, supaya tidak salah ambil mata kuliah, terutama mahasiswa yang jatah
+SKS-nya terbatas.
 
-### Alur mahasiswa
+## Fungsi
 
-1. Login, lalu masuk ke dashboard (`/IndexMhs`). Di halaman ini sistem
-   menjalankan algoritma **C4.5** (entropy dan information gain) atas data
-   nilai historis semua mahasiswa.
-2. Memilih peminatan di `/Rekomendasi`: Data Science, Intelligence Systems,
-   Game Development, atau Advanced Programming.
-3. Melihat hasil di `/HasilRek`, yaitu mata kuliah terbaik di peminatan itu,
-   nilai minimumnya, dan **prediksi nilai** mahasiswa tersebut.
+### Mahasiswa
 
-Mahasiswa juga bisa melihat nilai sendiri (`/DNilaiMhs`) dan daftar mata
-kuliah per peminatan (`/DRek`).
+| Halaman | Fungsi |
+|---|---|
+| `/IndexMhs` | Dashboard. Menjalankan algoritma **C4.5** (entropy dan information gain) atas nilai historis semua mahasiswa untuk menghasilkan prediksi nilai. |
+| `/Rekomendasi` | Memilih peminatan: Data Science, Intelligence Systems, Game Development, atau Advanced Programming. |
+| `/HasilRek` | Menampilkan mata kuliah terbaik di peminatan itu, nilai minimumnya, dan **prediksi nilai** mahasiswa. |
+| `/DNilaiMhs` | Daftar nilai milik mahasiswa yang login, beserta rata-ratanya. |
+| `/DRek` | Katalog mata kuliah per peminatan (kode dan SKS). |
 
-### Alur admin
+Urutan alur rekomendasi: `/IndexMhs` → `/Rekomendasi` → `/HasilRek`. Data
+dioper antarhalaman lewat `localStorage` browser, jadi urutannya harus
+seperti itu.
+
+### Admin
 
 Login dengan username `Admin`, lalu mengelola data nilai mahasiswa (tambah,
 ubah, hapus) di `/datamatakuliah`.
 
+### Akun
+
+Register dan login dengan Passport. Halaman mahasiswa wajib login, dan
+halaman admin hanya bisa dibuka oleh akun `Admin`.
+
+## Konsep desain
+
+Tampilannya bergaya **Fluent** (bahasa desain Microsoft): bersih, tenang, dan
+fokus ke isi.
+
+- **Satu design system** di `public/css/app.css`, dipakai oleh semua halaman.
+  Warna, jarak, sudut, dan bayangan didefinisikan sebagai variabel CSS,
+  sehingga tampilan konsisten dan mudah diubah dari satu tempat.
+- **Warna:** satu warna aksen biru (`#0f6cbd`) untuk tombol utama dan link, di
+  atas latar abu-abu muda dan permukaan putih. Merah, kuning, dan hijau hanya
+  dipakai untuk status (hapus, edit, berhasil).
+- **Bentuk:** kartu dan tombol bersudut membulat (6–16px) dengan bayangan
+  halus untuk memberi kedalaman.
+- **Tipografi:** font Inter (mirip Segoe UI, font khas Fluent) dengan hierarki
+  judul yang jelas.
+- **Dark mode** otomatis mengikuti pengaturan perangkat.
+- **Responsif:** layout menyesuaikan layar HP.
+- **Komponen:** top bar, hero, kartu, tombol (primary/secondary/outline),
+  form, tabel, alert, dan modal. Nama class-nya sengaja sama dengan Bootstrap 4
+  supaya JavaScript modal yang sudah ada tetap berfungsi.
+
+## Struktur kode
+
+```
+app.js            Entry point, konfigurasi Express, session, Passport, MongoDB
+routes/           Daftar route
+controllers/      Logika CRUD data nilai
+middleware/       Pengecekan login (isLoggedIn) dan admin (isAdmin)
+models/           Skema MongoDB: akun, data nilai, data historis
+views/            Halaman EJS
+public/css/       Design system
+docs/             Draft algoritma lama (referensi)
+legacy/           View lama yang tidak dipakai (referensi)
+```
+
 ## Pengembangan yang sudah dilakukan
 
-- **Perbaikan bug:** fitur tambah/edit data nilai yang rusak, aplikasi yang
-  crash saat start di Linux, aplikasi yang mati total saat database gagal
-  terhubung, halaman `/DNilaiAdm` yang crash, salah ketik "Intelligent
-  Systems" yang membuat satu peminatan tidak pernah menampilkan hasil, dan
-  jumlah data historis yang di-hardcode 20.
-- **Keamanan:** password database dan session secret dipindah ke `.env`, dan
-  halaman admin sekarang wajib login.
-- **Kerapian:** struktur folder dirapikan, file yang tidak terpakai dipisahkan
-  ke `legacy/` dan `docs/`, serta README berisi panduan menjalankan aplikasi.
-- **Desain UI baru:** semua halaman memakai satu design system bergaya Fluent
-  (`public/css/app.css`) dengan warna aksen biru, kartu bersudut membulat, dan
-  dukungan dark mode.
+- **Perbaikan bug:** fitur tambah/edit data nilai, crash saat start di Linux,
+  aplikasi mati saat database gagal terhubung, halaman `/DNilaiAdm` yang
+  crash, salah ketik "Intelligent Systems", dan jumlah data historis yang
+  di-hardcode 20.
+- **Keamanan:** kredensial dipindah ke `.env`, halaman admin wajib login, dan
+  dependency diupdate (temuan `npm audit` turun dari 29 jadi 2 level sedang).
+- **Kerapian:** struktur folder dirapikan dan README berisi panduan menjalankan
+  aplikasi.
+- **UI baru** dengan design system di atas.
 
 ## Yang masih perlu dilakukan
 
-- Ganti password MongoDB Atlas. Password lama masih terlihat di riwayat git.
-- Uji alur lengkap dengan database asli; bagian ini belum teruji.
+- Ganti password MongoDB Atlas, karena password lama masih terlihat di riwayat
+  git.
+- Uji alur lengkap dengan database asli.
 
 Cara menjalankan aplikasi ada di [README.md](README.md).
