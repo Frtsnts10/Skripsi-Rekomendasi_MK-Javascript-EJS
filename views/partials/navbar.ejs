@@ -1,0 +1,26 @@
+<nav class="navbar" style="margin-bottom:16px">
+  <a class="navbar-brand" href="/Home">🎓 UNTAR TI</a>
+  <ul class="navbar-nav">
+    <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+      <% if (currentUser.username === 'Admin') { %>
+        <li><a href="/IndexAdmin" class="<%= typeof activePage !== 'undefined' && activePage==='admin' ? 'active' : '' %>">Dashboard Admin</a></li>
+        <li><a href="/datamatakuliah" class="<%= typeof activePage !== 'undefined' && activePage==='crud' ? 'active' : '' %>">Kelola Data Nilai</a></li>
+        <li><a href="/DNilaiAdm" class="<%= typeof activePage !== 'undefined' && activePage==='dnilaiadm' ? 'active' : '' %>">Lihat Nilai</a></li>
+      <% } else { %>
+        <li><a href="/IndexMhs" class="<%= typeof activePage !== 'undefined' && activePage==='dashboard' ? 'active' : '' %>">Dashboard</a></li>
+        <li><a href="/Rekomendasi" class="<%= typeof activePage !== 'undefined' && activePage==='rekomendasi' ? 'active' : '' %>">Rekomendasi</a></li>
+        <li><a href="/DNilaiMhs" class="<%= typeof activePage !== 'undefined' && activePage==='nilai' ? 'active' : '' %>">Nilai Saya</a></li>
+        <li><a href="/DRek" class="<%= typeof activePage !== 'undefined' && activePage==='katalog' ? 'active' : '' %>">Katalog MK</a></li>
+      <% } %>
+    <% } %>
+  </ul>
+  <div class="navbar-actions">
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle tema">🌙</button>
+    <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+      <span style="font-size:.8rem;color:var(--text-muted);font-weight:600"><%= currentUser.username %></span>
+      <a href="/Logout" class="btn btn-secondary btn-sm">Keluar</a>
+    <% } else { %>
+      <a href="/Login" class="btn btn-primary btn-sm">Login</a>
+    <% } %>
+  </div>
+</nav>
