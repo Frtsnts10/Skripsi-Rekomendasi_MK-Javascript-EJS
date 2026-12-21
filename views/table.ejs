@@ -1,56 +1,44 @@
-<div style="display: flex; justify-content: flex-end; margin-bottom: var(--space-3);">
-  <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#add_modal">+ Add</button>
-</div>
-
+<% if (!matakuliahd || matakuliahd.length === 0) { %>
+  <div class="empty-state">
+    <div class="empty-state-icon">📂</div>
+    <p>Belum ada data. Klik <strong>+ Tambah Data</strong> untuk mulai.</p>
+  </div>
+<% } else { %>
 <div class="table-wrap">
-  <table id="dataTable" width="100%" cellspacing="0">
+  <table id="dataTable">
     <thead>
       <tr>
         <th>No</th>
         <th>Nama</th>
-        <% for (var a=0;a<matakuliahd[0].matkul.length;a++){ %>
-          <th><%= matakuliahd[0].matkul[a].nama_MK %></th>
-          <% } %>
-        <th></th>
+        <th>NIM</th>
+        <% if (matakuliahd[0] && matakuliahd[0].matkul) { %>
+          <% matakuliahd[0].matkul.forEach(function(mk) { %><th><%= mk.nama_MK %></th><% }) %>
+        <% } %>
+        <th style="text-align:center">Aksi</th>
       </tr>
     </thead>
-
     <tbody>
-      <% for(let i = 0; i < matakuliahd.length; i++){ %>
+      <% matakuliahd.forEach(function(mhs, i) { %>
       <tr>
-        <td><%= i +1 %></td>
-        <td><%= matakuliahd[i].Nama %></td>
-        <% for(let j=0;j<matakuliahd[0].matkul.length;j++){ %>
-          <td><%= matakuliahd[i].matkul[j].nilai %></td>
-          <%} %>
-        <td class="text-center">
-          <form
-            action="/datamatakuliah/<%= matakuliahd[i].id %>?_method=DELETE"
-            method="POST"
-            style="display: inline-flex; gap: var(--space-2);"
-          >
-
-            <a href="javascript:void()" class="btn btn-outline-warning btn-sm button-update"
-
-              data-id="<%= matakuliahd[i].id %>"
-              data-nama="<%= matakuliahd[i].Nama %>"
-              data-nim="<%= matakuliahd[i].NIM %>"
-              data-matkul="<%= JSON.stringify(matakuliahd[i].matkul) %>"
-
-              >Edit</a
-            >
-            <button
-              type="submit"
-              class="btn btn-outline-danger btn-sm"
-              onclick="return confirm('Yakin data ini mau dihapus?')"
-            >
-              Delete
-            </button>
+        <td class="mono"><%= i+1 %></td>
+        <td><strong><%= mhs.Nama %></strong></td>
+        <td class="mono"><%= mhs.NIM %></td>
+        <% if (mhs.matkul) { mhs.matkul.forEach(function(mk) { %>
+          <td><span class="badge badge-<%= mk.hasil==='A'||mk.hasil==='B' ? 'success' : mk.hasil==='C' ? 'info' : 'warning' %>"><%= mk.nilai %> (<%= mk.hasil %>)</span></td>
+        <% }) } %>
+        <td style="text-align:center">
+          <form action="/datamatakuliah/<%= mhs.id %>?_method=DELETE" method="POST" style="display:inline-flex;gap:6px">
+            <a href="javascript:void(0)" class="btn btn-warning btn-sm button-update"
+              data-id="<%= mhs.id %>"
+              data-nama="<%= mhs.Nama %>"
+              data-nim="<%= mhs.NIM %>"
+              data-matkul="<%= JSON.stringify(mhs.matkul) %>">Edit</a>
+            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Yakin hapus data ini?')">Hapus</button>
           </form>
         </td>
       </tr>
-
-      <%} %>
+      <% }) %>
     </tbody>
   </table>
 </div>
+<% } %>
